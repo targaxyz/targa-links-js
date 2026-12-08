@@ -30,11 +30,10 @@ answers recorded from the Python version, so both give the same results.
 ## Install
 
 ```sh
-npm install targaxyz/targa-links-js
+npm install targa-links
 ```
 
-This installs from GitHub; the package has no build step. It is not on the
-npm registry yet.
+It is on npm as [`targa-links`](https://www.npmjs.com/package/targa-links) and works with pnpm, yarn, Bun and Deno (`npm:targa-links`).
 
 ## Example
 
