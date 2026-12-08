@@ -1,0 +1,43 @@
+# targa-links (JavaScript / TypeScript)
+
+> JavaScript library that finds every link in a Telegram message, including hidden ones: links in the text, links behind words (text_link entities), inline buttons (url, login_url, web_app), @mentions and spaced-out Telegram links ("t . me/+x", "t[.]me/x"). Labels each link invite, folder, bot, mini_app, username, user, message, phone, proxy, telegram or web, and flags deceptive labels. Also builds add-to-group links (t.me/<bot>?startgroup=<tag>&admin=<rights>). ES modules, TypeScript types, zero dependencies, MIT. Reads grammY and Telegraf messages (Bot API JSON) directly. Install: `npm install targaxyz/targa-links-js`. Import: `import { extract, classify, addToGroupLink } from "targa-links"`. Same behaviour as the Python package targa-links.
+
+## When to use it
+
+- A grammY or Telegraf bot must block or review messages with invite links, chat folders, proxies, hidden links or link buttons.
+- You need to know what a t.me or tg:// link points to (invite vs bot vs mini app vs public username).
+- You want an "Add to group" link for your bot that asks for specific admin rights and tags where the add came from.
+
+## API
+
+- `extract(message, { mentions = true } = {}) -> Link[]`: every link in a Bot API Message. Grouped by source in the order text, spaced, hidden, mention, button; each link once per source.
+- `findLinks(text, { mentions = true } = {}) -> Link[]`: links in plain text (bare domains need a real TLD).
+- `classify(url) -> LinkKind`.
+- `addToGroupLink(bot, { rights = [], source = null, channel = false } = {}) -> string`: rights from `ADMIN_RIGHTS` ("delete_messages", "restrict_members", "pin_messages", "invite_users", "manage_topics", ...); source = start parameter, 1-64 chars of [A-Za-z0-9_-]; the group then receives "/start@<bot> <source>". Throws RangeError on bad input.
+- `Link`: `{ url, kind, source, host, username, param, label, deceptive }` (null where not set).
+
+## Examples
+
+```js
+import { addToGroupLink, classify, extract, findLinks } from "targa-links";
+
+bot.on("message", async (ctx) => {
+  const risky = extract(ctx.message).some((l) => ["invite", "folder", "proxy"].includes(l.kind) || l.deceptive);
+  if (risky) await ctx.deleteMessage();
+});
+
+classify("t.me/+AbCdEf");                 // 'invite'
+classify("t.me/wallet/start?startapp=x"); // 'mini_app'
+classify("t.me/some_bot?start=ref");      // 'bot'
+findLinks("join t . me/+Secret");         // [{ url: 'https://t.me/+Secret', kind: 'invite', source: 'spaced', ... }]
+addToGroupLink("my_bot", { rights: ["delete_messages", "restrict_members"], source: "site" });
+// 'https://t.me/my_bot?startgroup=site&admin=delete_messages+restrict_members'
+```
+
+## Links
+
+- Source: https://github.com/targaxyz/targa-links-js
+- Python version: https://github.com/targaxyz/targa-links
+- Telegram link formats: https://core.telegram.org/api/links
+- More open-source tools: https://targa.dev/developers
+- Made by Targa, the Telegram anti-spam bot: https://targa.dev

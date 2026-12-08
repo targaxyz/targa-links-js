@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "targa-links (JavaScript)",
+  "description": "Find every link in a Telegram message in JavaScript and TypeScript, including hidden ones (text_link entities, inline buttons, spaced-out t.me links), classify invite/bot/mini app/username/web links, and build add-to-group links.",
+  "folders": [],
+  "excludeFolders": ["test", "scripts"],
+  "excludeFiles": ["src/tlds.js"],
+  "rules": [
+    "Import named functions: `import { extract, classify, addToGroupLink } from \"targa-links\"`. The package is ESM only.",
+    "Pass the whole message (grammY or Telegraf ctx.message) to extract(), not ctx.message.text: hidden links and buttons live outside the text.",
+    "Use link.kind for what a link is and link.source for where it was found; link.deceptive flags words that read as a different link.",
+    "addToGroupLink takes right names from ADMIN_RIGHTS (Telegram's names, e.g. restrict_members, not ban_users)."
+  ]
+}
