@@ -55,6 +55,13 @@ const SPECIAL = new Set(["http", "https", "ws", "wss", "ftp"]);
 // Label separators that host parsing (UTS #46) reads as ".".
 const DOTS = /[\u3002\uff0e\uff61]/g;
 const PERCENT = /(?:%[0-9A-Fa-f]{2})+/g;
+// Code points host parsing drops (UTS #46 "ignored" after NFKC, as WHATWG URL
+// parsers apply it): soft hyphen, zero width space, word joiner, variation
+// selectors, Hangul fillers and the like. "t\u00ad.me" opens t.me.
+const IGNORED = /[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0100}-\u{e01ef}]/gu;
+// Browsers remove ASCII tab and newlines anywhere in a URL, and C0 controls
+// and spaces at either end, before parsing it.
+const clean = (url) => url.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "").replace(/[\t\n\r]/g, "");
 
 // `word` matching either case of ASCII letters only, as the Python port does.
 const ci = (word) => [...word].map((c) => `[${c.toUpperCase()}${c.toLowerCase()}]`).join("");
@@ -75,13 +82,14 @@ const utf8 = new TextDecoder("utf-8");
 const isAscii = (s) => /^[\x00-\x7f]*$/.test(s);
 
 /** The host of `authority` as a browser opens it: no user or port,
- * percent-decoded, fullwidth letters and dots folded (NFKC, UTS #46 dots). */
+ * percent-decoded, fullwidth letters and dots folded (NFKC, UTS #46 dots),
+ * ignored code points such as a soft hyphen dropped. */
 function hostOf(authority) {
   let host = authority.slice(authority.lastIndexOf("@") + 1).replace(/:[0-9]*$/, "");
   if (host.includes("%")) {
     host = host.replace(PERCENT, (run) => utf8.decode(new Uint8Array(run.slice(1).split("%").map((h) => parseInt(h, 16)))));
   }
-  if (!isAscii(host)) host = host.normalize("NFKC").replace(DOTS, ".");
+  if (!isAscii(host)) host = host.normalize("NFKC").replace(DOTS, ".").replace(IGNORED, "");
   return host.toLowerCase().replace(/\.+$/, "");
 }
 
@@ -98,6 +106,7 @@ function parseQuery(q) {
 
 /** [scheme, host, path segments, query] without decoding anything. */
 function parse(url) {
+  url = clean(url);
   let m = PARTS.exec(url);
   if (!m) return ["", "", [], new Map()];
   const scheme = m[1].toLowerCase();
@@ -192,7 +201,7 @@ function classifyTg(action, q) {
 const TRIM_SPACE = new RegExp(`^[${SPACE}]+|[${SPACE}]+$`, "gu");
 const absolute = (url) => {
   url = url.replace(TRIM_SPACE, "");
-  return PARTS.test(url) ? url : `https://${url}`;
+  return PARTS.test(clean(url)) ? url : `https://${url}`;
 };
 
 /**

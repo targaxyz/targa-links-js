@@ -90,10 +90,24 @@ test("hosts are read as a browser reads them", () => {
     ["https:t.me/+AbCdEf", "invite", "t.me"],
     ["https:/t.me/+AbCdEf", "invite", "t.me"],
     ["https://evil.com/?x=\\@t.me", "web", "evil.com"],
+    // Code points host parsing ignores, raw or percent-encoded.
+    ["https://t\u00ad.me/+AbCdEf", "invite", "t.me"],
+    ["https://t\u200b.me/durov", "username", "t.me"],
+    ["https://t\u2060.me/durov", "username", "t.me"],
+    ["https://t\ufe0f.me/durov", "username", "t.me"],
+    ["https://t%C2%AD.me/+AbCdEf", "invite", "t.me"],
+    ["https://t%E2%80%8B.me/durov", "username", "t.me"],
+    // Tab and newlines are removed anywhere in the URL.
+    ["https://\tt.me/durov", "username", "t.me"],
+    ["https://t.\nme/+AbCdEf", "invite", "t.me"],
+    ["ht\rtps://t.me/durov", "username", "t.me"],
+    ["https://t.me/+Ab\tCdEf", "invite", "t.me"],
+    // A zero width joiner is not ignored: browsers refuse this host.
+    ["https://t\u200d.me/durov", "web", "t\u200d.me"],
   ]) {
     const link = button(url);
     assert.deepEqual([link.kind, link.host], [kind, host], url);
-    assert.equal(link.host, new URL(url).host, url); // the WHATWG parser agrees
+    if (URL.canParse(url)) assert.equal(link.host, new URL(url).host, url); // the WHATWG parser agrees
   }
   assert.ok(button("https://evil.com\\@t.me/durov").deceptive);
 });
