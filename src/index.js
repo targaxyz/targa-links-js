@@ -49,6 +49,42 @@ const USERNAME = /^[A-Za-z][A-Za-z0-9_]{3,31}$/;
 const DIGITS = /^[0-9]+$/;
 const PARTS = /^([A-Za-z][A-Za-z0-9+.\-]*):(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?/;
 
+// Schemes browsers parse as "special" (WHATWG URL): "\\" counts as "/", and
+// any run of slashes after "scheme:" leads to the host ("https:t.me/x").
+const SPECIAL = new Set(["http", "https", "ws", "wss", "ftp"]);
+// Label separators that host parsing (UTS #46) reads as ".".
+const DOTS = /[\u3002\uff0e\uff61]/g;
+const PERCENT = /(?:%[0-9A-Fa-f]{2})+/g;
+
+// `word` matching either case of ASCII letters only, as the Python port does.
+const ci = (word) => [...word].map((c) => `[${c.toUpperCase()}${c.toLowerCase()}]`).join("");
+
+/** `url` as a browser reads it when its scheme is special: backslashes before
+ * the query are slashes, and "https:t.me" or "https:/t.me" mean "https://t.me". */
+function special(url) {
+  const i = url.indexOf(":");
+  const scheme = url.slice(0, i);
+  const rest = url.slice(i + 1);
+  const cuts = [rest.indexOf("?"), rest.indexOf("#")].filter((n) => n >= 0);
+  const cut = cuts.length ? Math.min(...cuts) : rest.length;
+  const head = rest.slice(0, cut).replaceAll("\\", "/").replace(/^\/+/, "");
+  return `${scheme}://${head}${rest.slice(cut)}`;
+}
+
+const utf8 = new TextDecoder("utf-8");
+const isAscii = (s) => /^[\x00-\x7f]*$/.test(s);
+
+/** The host of `authority` as a browser opens it: no user or port,
+ * percent-decoded, fullwidth letters and dots folded (NFKC, UTS #46 dots). */
+function hostOf(authority) {
+  let host = authority.slice(authority.lastIndexOf("@") + 1).replace(/:[0-9]*$/, "");
+  if (host.includes("%")) {
+    host = host.replace(PERCENT, (run) => utf8.decode(new Uint8Array(run.slice(1).split("%").map((h) => parseInt(h, 16)))));
+  }
+  if (!isAscii(host)) host = host.normalize("NFKC").replace(DOTS, ".");
+  return host.toLowerCase().replace(/\.+$/, "");
+}
+
 function parseQuery(q) {
   const out = new Map();
   for (const pair of (q ?? "").split("&")) {
@@ -62,12 +98,14 @@ function parseQuery(q) {
 
 /** [scheme, host, path segments, query] without decoding anything. */
 function parse(url) {
-  const m = PARTS.exec(url);
+  let m = PARTS.exec(url);
   if (!m) return ["", "", [], new Map()];
   const scheme = m[1].toLowerCase();
-  const authority = m[2] ?? "";
-  let host = authority.slice(authority.lastIndexOf("@") + 1);
-  host = host.replace(/:[0-9]*$/, "").toLowerCase().replace(/\.+$/, "");
+  if (SPECIAL.has(scheme)) {
+    m = PARTS.exec(special(url));
+    if (!m) return ["", "", [], new Map()];
+  }
+  let host = hostOf(m[2] ?? "");
   let path = m[3];
   if (scheme === "tg" && m[2] === undefined && path && !path.includes("/")) {
     host = path.toLowerCase(); // tg:resolve?domain=...
@@ -186,20 +224,23 @@ const tlds = () => (tldSet ??= new Set(TLDS.split(" ")));
 const LABEL = `[${ALNUM}](?:[${ALNUM}]|-){0,62}`;
 const NOT_GLUED = `(?<![${W}@./:\\-])`;
 const URL_RE = new RegExp(
-  `${NOT_GLUED}(?:(?:https?|tg|ton)://|tg:(?=[A-Za-z]))[^${SPACE}<>"]+` +
+  `${NOT_GLUED}(?:(?:${ci("https")}?|${ci("tg")}|${ci("ton")})://|${ci("tg")}:(?=[A-Za-z]))[^${SPACE}<>"]+` +
     `|${NOT_GLUED}(?:${LABEL}\\.)+${LABEL}(?::[0-9]{1,5})?(?:[/?#][^${SPACE}<>"]*)?`,
-  "giu",
+  "gu",
 );
 const HOST_RE = new RegExp(`^(?:${LABEL}\\.)+(${LABEL})`, "u");
 const TRAILING = ".,;:!?'\"»”’>";
 const MENTION = new RegExp(`(?<![${W}@/.])@([A-Za-z][A-Za-z0-9_]{3,31})(?![${W}])`, "gu");
 
-// Telegram links broken up so the app does not make them clickable.
+// Telegram links broken up so the app does not make them clickable. No two
+// whitespace runs touch, so a long run of spaces cannot make matching slow.
 const SP = `[${SPACE}]`;
 const SPACED = new RegExp(
-  `(?<![${W}.])(t|telegram)${SP}*(?:[.,·‧•∙․。．]|\\[${SP}*\\.${SP}*\\]|\\(${SP}*\\.${SP}*\\)|${SP}+dot${SP}+)${SP}*(me|dog)(?![${W}])${SP}*/${SP}*` +
+  `(?<![${W}.])(${ci("t")}|${ci("telegram")})` +
+    `(?:${SP}*(?:[.,·‧•∙․。．]|\\[${SP}*\\.${SP}*\\]|\\(${SP}*\\.${SP}*\\))${SP}*|${SP}+${ci("dot")}${SP}+)` +
+    `(${ci("me")}|${ci("dog")})(?![${W}])${SP}*/${SP}*` +
     `(\\+?[A-Za-z0-9_]{1,64}(?:${SP}*/${SP}*[A-Za-z0-9_]{1,64})?)`,
-  "giu",
+  "gu",
 );
 // Invisible characters dropped before looking for spaced links.
 const INVISIBLE = /[­͏᠎​-‏⁠-⁤﻿]/g;

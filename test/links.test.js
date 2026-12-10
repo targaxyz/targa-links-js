@@ -79,3 +79,43 @@ test("add-to-group links", () => {
   assert.equal(classify(addToGroupLink("my_bot", { source: "site" })), "bot");
   assert.equal(new Set(ADMIN_RIGHTS).size, 17);
 });
+
+test("hosts are read as a browser reads them", () => {
+  const button = (url) => extract({ text: "hi", reply_markup: { inline_keyboard: [[{ text: "t.me/durov", url }]] } })[0];
+  for (const [url, kind, host] of [
+    ["https://evil.com\\@t.me/durov", "web", "evil.com"],
+    ["https://t%2Eme/+AbCdEf", "invite", "t.me"],
+    ["https://ｔ.ｍｅ/+AbCdEf", "invite", "t.me"],
+    ["https://t。me/+AbCdEf", "invite", "t.me"],
+    ["https:t.me/+AbCdEf", "invite", "t.me"],
+    ["https:/t.me/+AbCdEf", "invite", "t.me"],
+    ["https://evil.com/?x=\\@t.me", "web", "evil.com"],
+  ]) {
+    const link = button(url);
+    assert.deepEqual([link.kind, link.host], [kind, host], url);
+    assert.equal(link.host, new URL(url).host, url); // the WHATWG parser agrees
+  }
+  assert.ok(button("https://evil.com\\@t.me/durov").deceptive);
+});
+
+test("only ASCII letters count in schemes and spaced links", () => {
+  for (const text of ["tg:ıx", "tg:İx", "httpſ://t.me/durov_x"]) {
+    assert.deepEqual(findLinks(text).filter((l) => l.source !== "spaced"), [], text);
+  }
+  assert.deepEqual(findLinks("T DOT ME/scam_bot and Telegram . Dog/other_bot").map((l) => l.url), [
+    "https://t.me/scam_bot", "https://t.me/other_bot",
+  ]);
+});
+
+test("long whitespace runs stay fast", () => {
+  for (const text of [
+    `t${" ".repeat(1000)}dot${" ".repeat(3000)}x`,
+    `t${" ".repeat(4000)}x`,
+    `telegram${" ".repeat(2000)}[${" ".repeat(2000)}`,
+    `t . me${" ".repeat(4000)}x`,
+  ]) {
+    const start = performance.now();
+    findLinks(text);
+    assert.ok(performance.now() - start < 500);
+  }
+});

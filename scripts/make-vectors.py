@@ -31,6 +31,9 @@ URLS = [
     "mailto:a@b.com", "ftp://t.me/durov", "HTTPS://T.ME/Durov?START=x", "https://user@t.me:443/durov", "t.me/ab", "t.me/1abc",
     "t.me/durov?ref=x", "t.me/durov?admin=x", "t.me/durov/game?startapp", "tg://resolve?domain=ab", "tg://resolve",
     "tg://settings", "ton://site", "t.me/durov#frag", "t.me/durov?start=a&start=b", "t.me/%2Bx", "t.me/+١٢٣",
+    "https://evil.com\\@t.me/durov", "https://evil.com\\t.me/durov", "https://t%2Eme/+AbCdEf", "https://t%2eme%2F/+a",
+    "https://ｔ.ｍｅ/+AbCdEf", "https://t。me/+AbCdEf", "https://t.me｡/durov", "https:t.me/+AbCdEf", "https:/t.me/+AbCdEf",
+    "https:\\\\t.me/+AbCdEf", "https:///t.me/durov", "https://evil.com/?x=\\@t.me", "ton:\\\\t.me/durov", "https://%ff.t.me/x",
 ]
 
 TEXTS = [
@@ -41,6 +44,8 @@ TEXTS = [
     "see https://example.com/path?q=1&r=2#x.", "«https://example.org»", "tg:resolve?domain=durov and tg://join?invite=zz",
     "example.com:8080/x and localhost:3000", "WWW.EXAMPLE.COM", "http://", "https://t.me/+Secret!!!", "a.b.c.d.example.co.uk/x",
     "t.me/durov t.me/durov", "x.xn--p1ai", "", "@", "@@durov", "@durov_", "email@t.me", "t.me/durov@x",
+    "tg:ıІ", "tg:İᎳt . me", "tg:İx", "httpſ://t.me/durov_x", "HTTPS://T.ME/Durov", "T DOT ME/scam_bot", "Telegram . Dog/x_bot",
+    "t   dot   me/scam_bot", "t" + " " * 300 + "dot" + " " * 600 + "x",
 ]
 
 
