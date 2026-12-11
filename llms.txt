@@ -37,7 +37,7 @@ addToGroupLink("my_bot", { rights: ["delete_messages", "restrict_members"], sour
 ## Links
 
 - Source: https://github.com/targaxyz/targa-links-js
-- Python version: https://github.com/targaxyz/targa-links
+- Python version: https://github.com/targaxyz/targa-links-py
 - Telegram link formats: https://core.telegram.org/api/links
 - More open-source tools: https://targa.dev/developers
 - Made by Targa, the Telegram anti-spam bot: https://targa.dev

@@ -24,7 +24,7 @@ Bot API message and returns every link with what it is and where it was:
 Zero dependencies, ES modules, TypeScript types included. Node.js 18+, Deno,
 Bun and browsers. Reads grammY and Telegraf messages as they are. The
 JavaScript port of the Python package
-[`targa-links`](https://github.com/targaxyz/targa-links); the tests replay
+[`targa-links`](https://github.com/targaxyz/targa-links-py); the tests replay
 answers recorded from the Python version, so both give the same results.
 
 ## Install

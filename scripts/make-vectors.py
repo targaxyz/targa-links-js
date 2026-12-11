@@ -3,7 +3,7 @@
 
 The JavaScript tests replay every entry, so the two ports cannot drift apart.
 
-    pip install git+https://github.com/targaxyz/targa-links
+    pip install git+https://github.com/targaxyz/targa-links-py
     python scripts/make-vectors.py
 """
 

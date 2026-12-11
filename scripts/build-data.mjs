@@ -14,7 +14,7 @@ let text;
 if (ref.endsWith(".json")) {
   text = readFileSync(ref, "utf8");
 } else {
-  const url = `https://raw.githubusercontent.com/targaxyz/targa-links/${ref}/src/targa_links/tlds.json`;
+  const url = `https://raw.githubusercontent.com/targaxyz/targa-links-py/${ref}/src/targa_links/tlds.json`;
   console.log(`fetching ${url}`);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
