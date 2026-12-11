@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { findings } from "targa-links";
 
-const load = (file) => JSON.parse(readFileSync(new URL(`./${file}`, import.meta.url), "utf8"));
+const load = (file) => JSON.parse(readFileSync(new URL(`./data/${file}`, import.meta.url), "utf8"));
 const sure = (f) => f.confidence === "medium" || f.confidence === "high";
 
 test("innocent lines give no medium or high finding", (t) => {

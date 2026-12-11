@@ -44,15 +44,15 @@ It works with pnpm, yarn, Bun and Deno (`npm:targa-links`).
 ```js
 import { findings, findingsWith } from "targa-links";
 
-const text = "Écris-moi 👉 wa . me/15551234567 ou hxxps://discord[.]gg/AbCd, site: ｅｘａｍｐｌｅ．ｃｏｍ";
+const text = "Écris-moi 👉 wa . me/12025550123 ou hxxps://discord[.]gg/AbCd, site: ｅｘａｍｐｌｅ．ｃｏｍ";
 for (const f of findings(text)) {
   console.log(f.label, f.value, f.confidence, JSON.stringify(text.slice(f.span.start, f.span.end)));
 }
-// whatsapp_message https://wa.me/15551234567 high "wa . me/15551234567"
+// whatsapp_message https://wa.me/12025550123 high "wa . me/12025550123"
 // discord_invite https://discord.gg/AbCd high "hxxps://discord[.]gg/AbCd"
 // web https://example.com medium "ｅｘａｍｐｌｅ．ｃｏｍ"
 
-findings("Fixed in main.rs, see report.pdf (v1.2.3), e.g. at 3.14. Mail: a@b.com"); // []
+findings("Fixed in main.rs, see report.pdf (v1.2.3), e.g. at 3.14. Mail: a@example.com"); // []
 
 // Your own links are not findings.
 findingsWith("see help.myapp.example/faq", { allow: ["myapp.example"] }); // []
@@ -92,7 +92,7 @@ A plain object; every field is optional.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `allow` | `[]` | Hosts that are your own and are never reported. An entry covers the host and every subdomain: `example.com` covers `www.example.com`, not `notexample.com` or `example.com.evil.net`. The host compared is the one a browser opens, so `https://example.com@evil.net` is still reported. `t.me` also covers `telegram.me` and `telegram.dog`. |
+| `allow` | `[]` | Hosts that are your own and are never reported. An entry covers the host and every subdomain: `example.com` covers `www.example.com`, not `notexample.com` or `example.com.evil.example.net`. The host compared is the one a browser opens, so `https://example.com@evil.example` is still reported. `t.me` also covers `telegram.me` and `telegram.dog`. |
 | `plain` | `true` | Links written in full, with a scheme. |
 | `schemeless` | `true` | Links written without a scheme. |
 | `disguised` | `true` | Defanged, spaced-out, spelled-out, fullwidth and invisible-character links. |
@@ -120,10 +120,10 @@ a path, `www.` or a made-up looking name; `low` for what could well be
 innocent (`yes.no`, `example.io`, a lone `example . com`). The Rust crate's
 README explains each rule.
 
-Measured on the Rust crate's corpora, replayed in `test/corpora.test.js`:
+Measured on the shared corpora (targa-testdata, in `test/data/`), replayed in `test/corpora.test.js`:
 of 342 ordinary lines none gives a medium or high finding (27 low hints);
-of 334 disguised links 320 (95.8%) are found with the exact URL and label,
-308 (92.2%) at medium or high. The same numbers as in Rust.
+of 334 disguised links 321 (96.1%) are found with the exact URL and label,
+314 (94.0%) at medium or high. The same numbers as in Rust.
 
 ## In a Telegram bot
 

@@ -2,6 +2,12 @@
 
 All notable changes to this package. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- Test data from targa-testdata (`test/data/`), with fictional phone
+  numbers, example domains and demo handles; the parity fixture is made
+  again from the Rust crate targa-links 0.2.1
+
 ## 0.2.0 (2026-12-11)
 
 Links on any platform, ported from the Rust crate targa-links 0.2.0 with the

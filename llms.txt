@@ -31,7 +31,7 @@ findings("join chat[.]whatsapp[.]com/AbC123 or t . me/+XyZ");
 findingsWith("help.myapp.example/faq and evil[.]example[.]net", { allow: ["myapp.example"], minConfidence: "medium" });
 // [{ value: 'https://evil.example.net', reasons: [no_scheme, defanged], ... }]
 
-appLink("https://api.whatsapp.com/send?phone=15551234567").handleOrCode; // '15551234567'
+appLink("https://api.whatsapp.com/send?phone=12025550123").handleOrCode; // '12025550123'
 ```
 
 ## Links

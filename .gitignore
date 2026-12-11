@@ -2,3 +2,4 @@ node_modules/
 *.tgz
 scripts/rust-dump/target/
 scripts/rust-dump/Cargo.lock
+.DS_Store

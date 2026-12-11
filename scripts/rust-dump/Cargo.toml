@@ -6,7 +6,6 @@ publish = false
 
 [dependencies]
 targa-links = { path = "../../../targa-links-rs", features = ["serde"] }
-targa-finding = { version = "0.1", features = ["serde"] }
 serde_json = "1"
 
 [workspace]

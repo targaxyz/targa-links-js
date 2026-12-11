@@ -24,22 +24,22 @@ import {
 const seen = (text, found) => found.map((f) => [f.label, f.value, slice(text, f.span)]);
 
 test("findings in any script, with string spans", () => {
-  const text = "Écrivez-nous: wa . me/15551234567 ou hxxps://discord[.]gg/AbCd, сайт ｅｘａｍｐｌｅ．ｃｏｍ";
+  const text = "Écrivez-nous: wa . me/12025550123 ou hxxps://discord[.]gg/AbCd, сайт ｅｘａｍｐｌｅ．ｃｏｍ";
   const found = findings(text);
   assert.deepEqual(seen(text, found), [
-    ["whatsapp_message", "https://wa.me/15551234567", "wa . me/15551234567"],
+    ["whatsapp_message", "https://wa.me/12025550123", "wa . me/12025550123"],
     ["discord_invite", "https://discord.gg/AbCd", "hxxps://discord[.]gg/AbCd"],
     ["web", "https://example.com", "ｅｘａｍｐｌｅ．ｃｏｍ"],
   ]);
   assert.equal(found[0].kind, "link");
   assert.equal(found[0].confidence, "high");
   assert.ok(hasReason(found[0], "spaced") && hasReason(found[1], "defanged") && hasReason(found[2], "fullwidth"));
-  assert.deepEqual(findings("Fixed in main.rs, see report.pdf (v1.2.3), e.g. at 3.14. Mail me: a@b.com"), []);
+  assert.deepEqual(findings("Fixed in main.rs, see report.pdf (v1.2.3), e.g. at 3.14. Mail me: a@example.com"), []);
 
-  const emoji = "Привет 😀 пиши: t . me / +AbC-dEf, или ｗａ．ｍｅ/15551234567 — «exa​mple.com/ü» 加群discord.gg/AbC进群";
+  const emoji = "Привет 😀 пиши: t . me / +AbC-dEf, или ｗａ．ｍｅ/12025550123 — «exa​mple.com/ü» 加群discord.gg/AbC进群";
   assert.deepEqual(seen(emoji, findings(emoji)), [
     ["telegram_invite", "https://t.me/+AbC-dEf", "t . me / +AbC-dEf"],
-    ["whatsapp_message", "https://wa.me/15551234567", "ｗａ．ｍｅ/15551234567"],
+    ["whatsapp_message", "https://wa.me/12025550123", "ｗａ．ｍｅ/12025550123"],
     ["web", "https://example.com/ü", "exa​mple.com/ü"],
     ["discord_invite", "https://discord.gg/AbC", "discord.gg/AbC"],
   ]);
@@ -93,8 +93,8 @@ test("options", () => {
   assert.deepEqual(found.map((f) => f.value), ["https://evil.example.net"]);
   const own = { allow: ["myapp.example"] };
   assert.deepEqual(findingsWith("https://help.myapp.example/faq", own), []);
-  assert.equal(findingsWith("https://myapp.example.evil.net", own).length, 1);
-  assert.equal(findingsWith("https://myapp.example@evil.net", own).length, 1);
+  assert.equal(findingsWith("https://myapp.example.evil.example", own).length, 1);
+  assert.equal(findingsWith("https://myapp.example@evil.example", own).length, 1);
   assert.deepEqual(findingsWith("t . me/some_name @some_name telegram.me/x", { allow: ["t.me"], mentions: true }), []);
   const labels = findingsWith("myforum.example/t/42, t[.]me/+AbCdEf and @some_channel", {
     allow: ["myforum.example"],
