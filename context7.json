@@ -1,14 +1,16 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "targa-links (JavaScript)",
-  "description": "Find every link in a Telegram message in JavaScript and TypeScript, including hidden ones (text_link entities, inline buttons, spaced-out t.me links), classify invite/bot/mini app/username/web links, and build add-to-group links.",
+  "description": "Find every link in a message on any platform in JavaScript and TypeScript, including hidden and disguised ones (hxxp, example[.]com, spaced out, fullwidth), and say which app it leads to (WhatsApp, Telegram, Discord, Signal and more). Also reads whole Telegram messages and builds add-to-group links.",
   "folders": [],
   "excludeFolders": ["test", "scripts"],
-  "excludeFiles": ["src/tlds.js"],
+  "excludeFiles": ["src/tlds.js", "src/data.js"],
   "rules": [
-    "Import named functions: `import { extract, classify, addToGroupLink } from \"targa-links\"`. The package is ESM only.",
-    "Pass the whole message (grammY or Telegraf ctx.message) to extract(), not ctx.message.text: hidden links and buttons live outside the text.",
-    "Use link.kind for what a link is and link.source for where it was found; link.deceptive flags words that read as a different link.",
+    "Import named functions: `import { findings, findingsWith, appLink } from \"targa-links\"`. The package is ESM only.",
+    "For text from any platform use findings(text) or findingsWith(text, { allow: [\"myapp.example\"], minConfidence: \"medium\" }); each finding has label (\"whatsapp_invite\", \"web\"), value (normal URL), span (string indices), confidence and reasons.",
+    "Options are a plain object: allow, plain, schemeless, disguised, mentions (default false), minConfidence (default \"low\"). Low-confidence findings are hints, not proof.",
+    "appLink(url).handleOrCode gives the phone number, username or invite code a link names.",
+    "For a Telegram Bot API message pass the whole message (grammY or Telegraf ctx.message) to extract(), not ctx.message.text: hidden links and buttons live outside the text.",
     "addToGroupLink takes right names from ADMIN_RIGHTS (Telegram's names, e.g. restrict_members, not ban_users)."
   ]
 }

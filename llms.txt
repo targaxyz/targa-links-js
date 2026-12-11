@@ -1,43 +1,43 @@
 # targa-links (JavaScript / TypeScript)
 
-> JavaScript library that finds every link in a Telegram message, including hidden ones: links in the text, links behind words (text_link entities), inline buttons (url, login_url, web_app), @mentions and spaced-out Telegram links ("t . me/+x", "t[.]me/x"). Labels each link invite, folder, bot, mini_app, username, user, message, phone, proxy, telegram or web, and flags deceptive labels. Also builds add-to-group links (t.me/<bot>?startgroup=<tag>&admin=<rights>). ES modules, TypeScript types, zero dependencies, MIT. Reads grammY and Telegraf messages (Bot API JSON) directly. Install: `npm install targa-links`. Import: `import { extract, classify, addToGroupLink } from "targa-links"`. Same behaviour as the Python package targa-links.
+> JavaScript library that finds every link in a message on any platform (chat apps, dating apps, job boards, marketplaces), including hidden and disguised ones: hxxp://, example[.]com, example(dot)com, "example dot com", "wa . me/1555…", fullwidth letters, invisible characters, links without a scheme, links behind words in Markdown and HTML. Returns each as a normal URL with its span, confidence (high, medium, low) and reasons, and labels it by app and form: whatsapp_invite, telegram_bot, discord_invite, signal_message, zoom_invite, ... or web (19 apps). Results are targa-finding objects shared by all Targa tools. Also reads whole Telegram Bot API messages (entities, inline buttons, spaced-out t.me links), classifies Telegram links and builds add-to-group links. ES modules, TypeScript types, MIT. Install: `npm install targa-links`. Same answers as the Rust crate targa-links 0.2.0.
 
 ## When to use it
 
-- A grammY or Telegraf bot must block or review messages with invite links, chat folders, proxies, hidden links or link buttons.
-- You need to know what a t.me or tg:// link points to (invite vs bot vs mini app vs public username).
-- You want an "Add to group" link for your bot that asks for specific admin rights and tags where the add came from.
+- A platform must block or review messages that move people to another app (WhatsApp, Telegram, Discord, Signal, LINE, ...), or that hide links from a filter.
+- You need the URL behind a disguised link, with where it sits in the text.
+- You want to know what a link leads to: an invite, a profile, a chat to a phone number, a bot, or a website; and the handle or code it names.
+- A grammY or Telegraf bot must find invite links, chat folders, proxies, hidden links or link buttons in a message.
 
 ## API
 
-- `extract(message, { mentions = true } = {}) -> Link[]`: every link in a Bot API Message. Grouped by source in the order text, spaced, hidden, mention, button; each link once per source.
-- `findLinks(text, { mentions = true } = {}) -> Link[]`: links in plain text (bare domains need a real TLD).
-- `classify(url) -> LinkKind`.
-- `addToGroupLink(bot, { rights = [], source = null, channel = false } = {}) -> string`: rights from `ADMIN_RIGHTS` ("delete_messages", "restrict_members", "pin_messages", "invite_users", "manage_topics", ...); source = start parameter, 1-64 chars of [A-Za-z0-9_-]; the group then receives "/start@<bot> <source>". Throws RangeError on bad input.
-- `Link`: `{ url, kind, source, host, username, param, label, deceptive }` (null where not set).
+- `findings(text) -> Finding[]`, `findingsWith(text, options) -> Finding[]`: one finding per link, in order. Finding = `{ kind: "link", label, value, span: { start, end, byteStart, byteEnd, charStart, charEnd }, confidence, reasons: [{ code, detail }] }`.
+- Options (plain object, all optional): `allow` (hosts never reported, with subdomains; default []), `plain`, `schemeless`, `disguised` (default true), `mentions` (default false), `minConfidence` ("low" | "medium" | "high", default "low").
+- `findingsMarkdown(text, options?)`, `findingsHtml(text, options?)`: also the targets of [words](url) and <a href>, with reasons behind_text and label_mismatch.
+- `appLinks(text)`, `appLinksWith(text, options)`, `appLink(url) -> AppLink`: `{ app, form, url, host, handleOrCode, telegram, span, confidence, reasons }`; form is invite, profile, message, bot or web. `appLinkLabel(link)`, `toFinding(link)`, `apps()`, `FORMS`.
+- `isDeceptive(labelText, url) -> boolean`: the words shown read as a different link.
+- Reason codes: plain, no_scheme, defanged, spaced, dot_as_word, dot_lookalike, fullwidth, invisible_characters, shortener, punycode_host, ip_host, credentials_in_url, behind_text, label_mismatch, mention, uncommon_tld, missing_space, code_name, product_name.
+- Telegram: `extract(message, { mentions = true }) -> Link[]`, `findLinks(text, { mentions = true })`, `classify(url) -> LinkKind`, `addToGroupLink(bot, { rights, source, channel })`. Link = `{ url, kind, source, host, username, param, label, deceptive }`.
 
 ## Examples
 
 ```js
-import { addToGroupLink, classify, extract, findLinks } from "targa-links";
+import { appLink, findings, findingsWith } from "targa-links";
 
-bot.on("message", async (ctx) => {
-  const risky = extract(ctx.message).some((l) => ["invite", "folder", "proxy"].includes(l.kind) || l.deceptive);
-  if (risky) await ctx.deleteMessage();
-});
+findings("join chat[.]whatsapp[.]com/AbC123 or t . me/+XyZ");
+// [{ kind: 'link', label: 'whatsapp_invite', value: 'https://chat.whatsapp.com/AbC123', confidence: 'high', ... },
+//  { kind: 'link', label: 'telegram_invite', value: 'https://t.me/+XyZ', ... }]
 
-classify("t.me/+AbCdEf");                 // 'invite'
-classify("t.me/wallet/start?startapp=x"); // 'mini_app'
-classify("t.me/some_bot?start=ref");      // 'bot'
-findLinks("join t . me/+Secret");         // [{ url: 'https://t.me/+Secret', kind: 'invite', source: 'spaced', ... }]
-addToGroupLink("my_bot", { rights: ["delete_messages", "restrict_members"], source: "site" });
-// 'https://t.me/my_bot?startgroup=site&admin=delete_messages+restrict_members'
+findingsWith("help.myapp.example/faq and evil[.]example[.]net", { allow: ["myapp.example"], minConfidence: "medium" });
+// [{ value: 'https://evil.example.net', reasons: [no_scheme, defanged], ... }]
+
+appLink("https://api.whatsapp.com/send?phone=15551234567").handleOrCode; // '15551234567'
 ```
 
 ## Links
 
 - Source: https://github.com/targaxyz/targa-links-js
-- Python version: https://github.com/targaxyz/targa-links-py
-- Telegram link formats: https://core.telegram.org/api/links
+- Rust crate: https://github.com/targaxyz/targa-links-rs
+- Python version (Telegram functions): https://github.com/targaxyz/targa-links-py
+- Shared result type: https://github.com/targaxyz/targa-finding-js
 - More open-source tools: https://targa.dev/developers
-- Made by Targa, the Telegram anti-spam bot: https://targa.dev

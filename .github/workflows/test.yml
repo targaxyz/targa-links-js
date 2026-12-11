@@ -3,5 +3,24 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  ci:
-    uses: targaxyz/.github/.github/workflows/node-ci.yml@main
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: npx --yes --package typescript@5 tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 test/types.ts

@@ -1,8 +1,8 @@
 {
   "name": "targa-links",
-  "version": "0.1.2",
-  "description": "Find every link in a Telegram message, including hidden ones: text links, inline buttons, spaced-out t.me links, tg:// links; labelled invite, bot, mini app, username or web. Builds add-to-group links. Zero dependencies.",
-  "keywords": ["telegram", "telegram-bot", "links", "url-extraction", "invite-link", "deep-link", "mini-app", "anti-spam", "phishing", "grammy", "telegraf", "startgroup"],
+  "version": "0.2.0",
+  "description": "Finds every link in a message on any platform, including hidden and disguised ones (hxxp, example[.]com, spaced out, fullwidth), and says which app it leads to: WhatsApp, Telegram, Discord, Signal and more. Reads Telegram messages in depth and builds add-to-group links.",
+  "keywords": ["links", "url-extraction", "moderation", "spam", "phishing", "defang", "whatsapp", "discord", "telegram", "telegram-bot", "invite-link", "deep-link", "mini-app", "anti-spam", "grammy", "telegraf", "startgroup"],
   "homepage": "https://targa.dev/developers",
   "repository": {
     "type": "git",
@@ -22,6 +22,9 @@
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
   "files": ["src", "llms.txt"],
+  "dependencies": {
+    "targa-finding": "^0.1.0"
+  },
   "engines": {
     "node": ">=18"
   },
