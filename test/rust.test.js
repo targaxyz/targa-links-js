@@ -1,4 +1,4 @@
-// Replays answers recorded from the Rust crate targa-links 0.2.0
+// Replays answers recorded from the Rust crate targa-links 0.2.2
 // (scripts/rust-dump), so the findings, app links and Markdown and HTML
 // readers give the same answers in both languages.
 import assert from "node:assert/strict";

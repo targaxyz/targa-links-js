@@ -1,5 +1,5 @@
 {
- "about": "Answers of the Rust crate targa-links 0.2.1 (findings_with, findings_markdown, findings_html, app_links, app_link, is_deceptive) for the Rust test corpora, the vectors and the texts of its tests, made by scripts/rust-dump. A finding is [label, value, byte start, byte end, confidence, reason codes]; an app link is [app, form, url, host, handle_or_code, telegram, byte start, byte end, confidence, reason codes]. Fields equal to the default findings are left out; deceptive lists the indexes of app_link whose is_deceptive(text, url) is true.",
+ "about": "Answers of the Rust crate targa-links 0.2.2 (findings_with, findings_markdown, findings_html, app_links, app_link, is_deceptive) for the Rust test corpora, the vectors and the texts of its tests, made by scripts/rust-dump. A finding is [label, value, byte start, byte end, confidence, reason codes]; an app link is [app, form, url, host, handle_or_code, telegram, byte start, byte end, confidence, reason codes]. Fields equal to the default findings are left out; deceptive lists the indexes of app_link whose is_deceptive(text, url) is true.",
  "options": {
   "allow": {
    "allow": [

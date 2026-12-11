@@ -6,7 +6,8 @@ All notable changes to this package. Versions follow [semantic versioning](https
 
 - Test data from targa-testdata (`test/data/`), with fictional phone
   numbers, example domains and demo handles; the parity fixture is made
-  again from the Rust crate targa-links 0.2.1
+  again from the Rust crate targa-links 0.2.2, and test/vectors.json is
+  its re-recorded copy
 
 ## 0.2.0 (2026-12-11)
 
